@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#101522">
+<title>SNOWDAY — Зимнее настроение</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:#f5f4f0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,#34445c 0%,#182333 48%,#101522 100%);z-index:-2}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.flake{position:absolute;top:-15px;color:white;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) translateX(35px) rotate(360deg)}}
+.lights{display:flex;justify-content:space-around;padding:12px 5px 20px;position:relative}
+.lights span{width:9px;height:13px;border-radius:50%;background:#ffcf9c;box-shadow:0 0 15px #ffcf9c;animation:blink 1.8s infinite alternate}
+.lights span:nth-child(2n){background:#b9d8ff;box-shadow:0 0 15px #b9d8ff;animation-delay:.7s}
+.lights span:nth-child(3n){background:#f6b6bd;box-shadow:0 0 15px #f6b6bd;animation-delay:1.2s}
+@keyframes blink{to{opacity:.35;filter:brightness(.6)}}
+main{width:min(100% - 30px,520px);margin:auto;padding-bottom:35px}
+header{text-align:center;padding:24px 0 20px}
+.logo{font-size:13px;letter-spacing:5px;color:#c5d5e8}
+h1{font-size:43px;letter-spacing:2px;margin:12px 0 5px;font-weight:750}
+.subtitle{color:#c1cbd9;font-size:14px}
+.card{background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.12);border-radius:23px;padding:20px;margin:15px 0;backdrop-filter:blur(12px);box-shadow:0 12px 35px #0002}
+.section-title{font-size:17px;font-weight:700;margin-bottom:15px}
+.weather-top{display:flex;align-items:center;justify-content:space-between}
+.city{font-size:14px;color:#c4d0df}
+.temp{font-size:48px;font-weight:650;margin:5px 0}
+.weather-icon{font-size:57px}
+.muted{color:#b5c2d2;font-size:13px}
+.weather-details{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+.detail{background:#ffffff0b;border-radius:14px;padding:12px 5px;text-align:center}
+.detail b{display:block;font-size:16px;margin-bottom:5px}
+.detail small{font-size:11px;color:#bac6d5}
+input,button{font:inherit}
+input{min-width:0;width:100%;padding:14px;border:1px solid #ffffff25;border-radius:13px;background:#ffffff10;color:white;outline:none}
+input::placeholder{color:#aab7c8}
+button{border:0;border-radius:13px;padding:13px 16px;background:#d9e8f7;color:#172233;font-weight:700;cursor:pointer}
+button:active{transform:scale(.97)}
+.search{display:flex;gap:8px;margin-top:15px}
+.search button{white-space:nowrap}
+.secondary{background:#ffffff16;color:#f1f5fa;border:1px solid #ffffff20}
+.countdown{text-align:center}
+.count-number{font-size:35px;font-weight:750;margin:8px 0}
+.count-label{font-size:12px;color:#bac9da;letter-spacing:2px}
+.count-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:17px}
+.count-grid div{background:#ffffff0d;border-radius:13px;padding:12px 3px}
+.count-grid b{font-size:23px;display:block}
+.count-grid small{font-size:10px;color:#b9c5d5}
+.task-row{display:flex;gap:9px;margin:12px 0}
+.task-row input{flex:1}
+.tasks{padding:0;list-style:none}
+.tasks li{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid #ffffff12;font-size:14px}
+.tasks li span{flex:1;overflow-wrap:anywhere}
+.tasks li.done span{text-decoration:line-through;color:#8291a3}
+.tasks input[type=checkbox]{width:19px;height:19px;accent-color:#c5d9ee}
+.delete{background:transparent;color:#c5d0dc;padding:6px 10px;font-size:18px}
+.music-controls{display:flex;gap:10px;align-items:center}
+.music-controls button{flex:1}
+footer{text-align:center;color:#8392a5;font-size:11px;padding:15px}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<div class="lights">
+<span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+</div>
+<main>
+<header>
+<div class="logo">YOUR LITTLE WINTER WORLD</div>
+<h1>SNOWDAY ❄️</h1>
+<div class="subtitle">Место, где живёт новогоднее настроение</div>
+</header>
+
+<section class="card">
+<div class="section-title">☁️ Погода за окном</div>
+<div class="weather-top">
+<div>
+<div class="city" id="city">Определяем местоположение...</div>
+<div class="temp" id="temp">--°</div>
+<div id="description" class="muted">Загружаем погоду</div>
+</div>
+<div class="weather-icon" id="weatherIcon">❄️</div>
+</div>
+<div class="weather-details">
+<div class="detail"><b id="feels">--°</b><small>Ощущается</small></div>
+<div class="detail"><b id="wind">--</b><small>Ветер, м/с</small></div>
+<div class="detail"><b id="humidity">--%</b><small>Влажность</small></div>
+</div>
+<div class="search">
+<input id="cityInput" placeholder="Название города">
+<button onclick="searchCity()">Найти</button>
+</div>
+<button class="secondary" style="width:100%;margin-top:9px" onclick="locate()">⌖ Моё местоположение</button>
+<div class="muted" id="weatherStatus" style="margin-top:10px"></div>
+</section>
+
+<section class="card countdown">
+<div class="section-title">🎄 До Нового года осталось</div>
+<div class="count-number" id="daysLeft">...</div>
+<div class="count-label">ДО ПРАЗДНИКА</div>
+<div class="count-grid">
+<div><b id="hours">00</b><small>ЧАСОВ</small></div>
+<div><b id="minutes">00</b><small>МИНУТ</small></div>
+<div><b id="seconds">00</b><small>СЕКУНД</small></div>
+<div><b>🎁</b><small>ЧУДЕС</small></div>
+</div>
+</section>
+
+<section class="card">
+<div class="section-title">✨ Мои праздничные планы</div>
+<div class="task-row">
+<input id="taskInput" placeholder="Например, украсить комнату">
+<button onclick="addTask()">Добавить</button>
+</div>
+<ul class="tasks" id="taskList"></ul>
+<div class="muted" id="taskCount"></div>
+</section>
+
+<section class="card">
+<div class="section-title">🎵 Зимняя атмосфера</div>
+<p class="muted">Включи спокойную оригинальную зимнюю мелодию.</p>
+<div class="music-controls">
+<button id="musicButton" onclick="toggleMusic()">▶ Включить музыку</button>
+<button class="secondary" onclick="toggleWind()">🌬️ Ветер</button>
+</div>
+<div class="muted" id="soundStatus" style="margin-top:12px">Звук выключен</div>
+</section>
+<footer>SNOWDAY · Сделано для зимнего настроения ☃️</footer>
+</main>
+
+<script>
+const snow=document.getElementById('snow');
+for(let i=0;i<45;i++){
+ const f=document.createElement('div');
+ f.className='flake';f.textContent='❄';
+ f.style.left=Math.random()*100+'%';
+ f.style.fontSize=(8+Math.random()*12)+'px';
+ f.style.animationDuration=(7+Math.random()*12)+'s';
+ f.style.animationDelay=(-Math.random()*15)+'s';
+ snow.appendChild(f);
+}
+
+function updateCountdown(){
+ const now=new Date();
+ let year=now.getFullYear();
+ let target=new Date(year+1,0,1);
+ if(now.getMonth()===0&&now.getDate()===1)target=new Date(year,0,1);
+ let diff=Math.max(0,target-now);
+ document.getElementById('daysLeft').textContent=Math.floor(diff/86400000)+' дней';
+ document.getElementById('hours').textContent=String(Math.floor(diff/3600000)%24).padStart(2,'0');
+ document.getElementById('minutes').textContent=String(Math.floor(diff/60000)%60).padStart(2,'0');
+ document.getElementById('seconds').textContent=String(Math.floor(diff/1000)%60).padStart(2,'0');
+}
+setInterval(updateCountdown,1000);updateCountdown();
+
+const codes={
+0:['Ясно','☀️'],1:['Преимущественно ясно','🌤️'],2:['Переменная облачность','⛅'],3:['Облачно','☁️'],
+45:['Туман','🌫️'],48:['Изморозь','🌫️'],51:['Морось','🌧️'],53:['Морось','🌧️'],55:['Сильная морось','🌧️'],
+61:['Небольшой дождь','🌧️'],63:['Дождь','🌧️'],65:['Сильный дождь','🌧️'],
+71:['Небольшой снег','🌨️'],73:['Снег','❄️'],75:['Сильный снег','❄️'],77:['Снежная крупа','🌨️'],
+80:['Ливень','🌧️'],81:['Ливень','🌧️'],82:['Сильный ливень','⛈️'],95:['Гроза','⛈️']
+};
+async function getWeather(lat,lon,name){
+ document.getElementById('weatherStatus').textContent='Загружаем погоду...';
+ try{
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&timezone=auto`;
+  const r=await fetch(url);if(!r.ok)throw Error();
+  const data=await r.json();const w=data.current;
+  const info=codes[w.weather_code]||['Зимняя погода','❄️'];
+  document.getElementById('city').textContent=name;
+  document.getElementById('temp').textContent=Math.round(w.temperature_2m)+'°';
+  document.getElementById('description').textContent=info[0];
+  document.getElementById('weatherIcon').textContent=info[1];
+  document.getElementById('feels').textContent=Math.round(w.apparent_temperature)+'°';
+  document.getElementById('wind').textContent=Math.round(w.wind_speed_10m);
+  document.getElementById('humidity').textContent=w.relative_humidity_2m+'%';
+  document.getElementById('weatherStatus').textContent='Обновлено: '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+ }catch(e){document.getElementById('weatherStatus').textContent='Не удалось загрузить погоду. Проверь интернет.'}
+}
+async function searchCity(){
+ const q=document.getElementById('cityInput').value.trim();
+ if(!q)return;
+ document.getElementById('weatherStatus').textContent='Ищем город...';
+ try{
+  const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=1&language=ru&format=json');
+  const d=await r.json();
+  if(!d.results||!d.results.length){document.getElementById('weatherStatus').textContent='Город не найден';return}
+  const p=d.results[0];getWeather(p.latitude,p.longitude,[p.name,p.country].filter(Boolean).join(', '));
+ }catch(e){document.getElementById('weatherStatus').textContent='Ошибка поиска города'}
+}
+function locate(){
+ if(!navigator.geolocation){document.getElementById('weatherStatus').textContent='Геолокация недоступна. Введи город вручную.';return}
+ document.getElementById('weatherStatus').textContent='Запрашиваем разрешение на геолокацию...';
+ navigator.geolocation.getCurrentPosition(async p=>{
+  let name='Моё местоположение';
+  try{
+   const r=await fetch(`https://geocoding-api.open-meteo.com/v1/reverse?latitude=${p.coords.latitude}&longitude=${p.coords.longitude}&language=ru&format=json`);
+   const d=await r.json();if(d.results?.[0])name=d.results[0].name;
+  }catch(e){}
+  getWeather(p.coords.latitude,p.coords.longitude,name);
+ },()=>document.getElementById('weatherStatus').textContent='Не удалось определить место. Введи город вручную.');
+}
+locate();
+
+let tasks=JSON.parse(localStorage.getItem('snowday_tasks')||'[]');
+function saveTasks(){localStorage.setItem('snowday_tasks',JSON.stringify(tasks));renderTasks()}
+function addTask(){
+ const input=document.getElementById('taskInput');const value=input.value.trim();
+ if(!value)return;tasks.push({text:value,done:false});input.value='';saveTasks();
+}
+function renderTasks(){
+ const list=document.getElementById('taskList');list.innerHTML='';
+ tasks.forEach((task,i)=>{
+  const li=document.createElement('li');if(task.done)li.className='done';
+  const check=document.createElement('input');check.type='checkbox';check.checked=task.done;
+  check.onchange=()=>{tasks[i].done=check.checked;saveTasks()};
+  const span=document.createElement('span');span.textContent=task.text;
+  const del=document.createElement('button');del.className='delete';del.textContent='×';
+  del.onclick=()=>{tasks.splice(i,1);saveTasks()};
+  li.append(check,span,del);list.appendChild(li);
+ });
+ document.getElementById('taskCount').textContent='Выполнено: '+tasks.filter(t=>t.done).length+' из '+tasks.length;
+}
+document.getElementById('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')addTask()});
+renderTasks();
+
+let audio=null,musicOn=false,windOn=false,windGain=null;
+function startAudio(){
+ const C=window.AudioContext||window.webkitAudioContext;
+ if(!C)return null;
+ const ctx=new C();const master=ctx.createGain();master.gain.value=.12;master.connect(ctx.destination);
+ return {ctx,master};
+}
+function playMelody(){
+ if(!audio)return;
+ const notes=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46];
+ let index=0;
+ function note(){
+  if(!musicOn||!audio)return;
+  const osc=audio.ctx.createOscillator(),gain=audio.ctx.createGain();
+  osc.type='sine';osc.frequency.value=notes[index%notes.length];
+  gain.gain.setValueAtTime(.0001,audio.ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.35,audio.ctx.currentTime+.08);
+  gain.gain.exponentialRampToValueAtTime(.0001,audio.ctx.currentTime+.8);
+  osc.connect(gain);gain.connect(audio.master);osc.start();osc.stop(audio.ctx.currentTime+.85);
+  index++;setTimeout(note,850);
+ }
+ note();
+}
+function toggleMusic(){
+ if(!audio)audio=startAudio();
+ if(!audio)return;
+ audio.ctx.resume();musicOn=!musicOn;
+ document.getElementById('musicButton').textContent=musicOn?'Ⅱ Выключить музыку':'▶ Включить музыку';
+ document.getElementById('soundStatus').textContent=musicOn?'Играет зимняя мелодия':'Музыка выключена';
+ if(musicOn)playMelody();
+}
+function toggleWind(){
+ if(!audio)audio=startAudio();
+ if(!audio)return;
+ audio.ctx.resume();windOn=!windOn;
+ if(windOn){
+  const length=audio.ctx.sampleRate*2;
+  const buffer=audio.ctx.createBuffer(1,length,audio.ctx.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++)data[i]=Math.random()*2-1;
+  const source=audio.ctx.createBufferSource();source.buffer=buffer;source.loop=true;
+  const filter=audio.ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=450;
+  windGain=audio.ctx.createGain();windGain.gain.value=.035;
+  source.connect(filter);filter.connect(windGain);windGain.connect(audio.master);source.start();
+  window.windSource=source;
+ }else if(window.windSource){window.windSource.stop();window.windSource=null}
+ document.getElementById('soundStatus').textContent=windOn?'Зимний ветер включён':'Зимний ветер выключен';
+}
+</script>
+</body>
+</html>
